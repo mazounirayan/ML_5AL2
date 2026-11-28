@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Installer les dépendances
+        run: python -m pip install -r requirements.txt
+      - name: Générer les données fictives
+        run: python scripts/generate_adult_demo.py
+      - name: Vérifier la structure et les données
+        run: python scripts/smoke_test.py
+
+  data-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Installer les dépendances
+        run: python -m pip install -r requirements.txt
+      - name: Générer les données fictives
+        run: python scripts/generate_adult_demo.py
+      - name: Exécuter la préparation
+        run: >-
+          python -m jupyter nbconvert --to notebook --execute
+          notebooks/01_data_preparation/tp_dataprep_2_sale.ipynb
+          --output-dir reports/executed --ExecutePreprocessor.timeout=600
+      - name: Exécuter la visualisation
+        run: >-
+          python -m jupyter nbconvert --to notebook --execute
+          notebooks/02_visualisation/tp_dataprep_3_analyse_visualisation.ipynb
+          --output-dir reports/executed --ExecutePreprocessor.timeout=600

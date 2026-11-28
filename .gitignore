@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+
+data/adults_dirty.csv
+data/adults_cleaned.csv
+adults_dirty.csv
+adults_cleaned.csv
+adults_clean.csv
+
+artifacts/
+modeles/
+predictions_classification.csv
+reports/
